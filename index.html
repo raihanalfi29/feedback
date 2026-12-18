@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e17" />
+  <title>Masukan Buat Saya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0b0e17;
+      --bg-card: rgba(20, 26, 43, 0.82);
+      --bg-card-hover: rgba(28, 37, 62, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-glow: rgba(139, 92, 246, 0.6);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-1: #8b5cf6;
+      --accent-2: #ec4899;
+      --accent-3: #22d3ee;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 20px 14px 64px;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    /* Latar belakang aurora & grid */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(139, 92, 246, 0.24), transparent 44%),
+        radial-gradient(circle at 85% 16%, rgba(236, 72, 153, 0.19), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(34, 211, 238, 0.15), transparent 46%),
+        var(--bg-dark);
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+    }
+
+    /* Efek klik & sentuhan layar */
+    .click-ripple {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(196, 181, 253, 0.9);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: rippleAnim 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 9999;
+    }
+
+    .click-spark {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      animation: sparkAnim 0.55s ease-out forwards;
+      z-index: 9999;
+    }
+
+    @keyframes rippleAnim {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(3.5); }
+    }
+
+    @keyframes sparkAnim {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); }
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: #d1d5db;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
+    }
+
+    .owner-btn {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .owner-btn:hover {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: var(--border-glow);
+      transform: translateY(-1px);
+    }
+
+    .owner-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 6vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      background: linear-gradient(120deg, #ffffff 10%, #c4b5fd 50%, #f9a8d4 88%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* Kartu utama */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #c4b5fd;
+      margin-bottom: 10px;
+    }
+
+    /* Prompt chips */
+    .prompt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .prompt-chip {
+      min-height: 36px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      color: #a5f3fc;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .prompt-chip:hover {
+      background: rgba(34, 211, 238, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .prompt-chip:active {
+      transform: scale(0.96);
+    }
+
+    /* Font-size 16px agar Android tidak auto-zoom saat fokus */
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%;
+      background: rgba(10, 14, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 16px;
+      padding: 15px 16px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .char-counter {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Tombol kirim */
+    .submit-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 50px;
+      margin-top: 18px;
+      padding: 15px 22px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(139, 92, 246, 0.35);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .submit-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s ease;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .submit-btn:hover::after {
+      left: 140%;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Kotak ucapan terima kasih */
+    .thanks-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+      line-height: 1.55;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .thanks-box.show {
+      display: block;
+    }
+
+    .thanks-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #6ee7b7;
+      margin-bottom: 4px;
+    }
+
+    .thanks-desc {
+      font-size: 0.88rem;
+      color: #e5e7eb;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Panel Owner Vault */
+    .vault-panel {
+      display: none;
+      margin-top: 24px;
+    }
+
+    .vault-panel.active {
+      display: block;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .confess-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .confess-item {
+      background: rgba(13, 18, 32, 0.86);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .confess-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .alias-badge {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ddd6fe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .confess-body {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #f9fafb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .btn-mini {
+      min-height: 36px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #e5e7eb;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal PIN */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: #13192b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 560px) {
+      .glass-card { padding: 18px; border-radius: 20px; }
+      .meta-row { grid-template-columns: 1fr; }
+      .char-counter { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span>Anonim • Hanya Pemilik yang Bisa Melihat</span>
+      </div>
+      <button class="owner-btn" id="openVaultBtn" type="button">
+        <span>🔐</span>
+        <span id="vaultBtnText">Lihat Masukan (Pemilik)</span>
+      </button>
+    </header>
+
+    <section class="hero">
+      <h1>Masukan Buat Saya</h1>
+      <p>Punya kritik, saran, cerita, atau unek-unek? Tulis secara anonim di sini—isinya hanya bisa saya lihat sendiri.</p>
+    </section>
+
+    <main class="glass-card">
+      <form id="feedbackForm">
+        <span class="section-label">Ide Kalimat Awal (Opsional)</span>
+        <div class="prompt-row">
+          <button type="button" class="prompt-chip" data-prompt="Saran buat kamu: ">+ Saran buat kamu</button>
+          <button type="button" class="prompt-chip" data-prompt="Jujur aja menurut aku, ">+ Jujur aja menurut aku</button>
+          <button type="button" class="prompt-chip" data-prompt="Ada hal yang pengen aku sampein: ">+ Hal yang pengen aku sampein</button>
+        </div>
+
+        <span class="section-label">Tulis Masukanmu</span>
+        <textarea
+          id="messageInput"
+          maxlength="1000"
+          placeholder="Tulis masukan atau pesanmu dengan bebas dan jujur..."
+          required
+        ></textarea>
+
+        <div class="meta-row">
+          <input
+            type="text"
+            id="nicknameInput"
+            maxlength="32"
+            placeholder="Nama panggilan / samaran (opsional)"
+          />
+          <div class="char-counter"><span id="charCount">0</span> / 1000</div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          Kirim Masukan Sekarang ✦
+        </button>
+
+        <div class="thanks-box" id="thanksBox" role="status" aria-live="polite">
+          <div class="thanks-title">Terima kasih karena sudah memberi saya masukan!</div>
+          <div class="thanks-desc">Masukanmu sudah tersimpan privat dan hanya saya yang bisa membacanya.</div>
+        </div>
+      </form>
+    </main>
+
+    <section class="glass-card vault-panel" id="vaultPanel">
+      <div class="vault-header">
+        <div>
+          <span class="section-label" style="margin-bottom:4px;">Khusus Pemilik</span>
+          <h2 style="font-size:1.2rem;">Daftar Masukan (<span id="totalCount">0</span>)</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-mini" id="clearAllBtn">Hapus Semua</button>
+          <button type="button" class="btn-mini" id="lockVaultBtn">Kunci</button>
+        </div>
+      </div>
+      <div class="confess-list" id="feedbackList"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box">
+      <h3 style="margin-bottom:6px;">Akses Khusus Pemilik</h3>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">
+        Masukkan PIN pemilik untuk melihat masukan yang masuk
+      </p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Masukkan PIN..." />
+      <p id="pinError" style="color:#f87171; font-size:0.82rem; margin-top:8px; display:none;">PIN salah, coba lagi.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelPinBtn" style="background:transparent; color:#d1d5db;">Batal</button>
+        <button type="button" id="confirmPinBtn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899); color:#fff; border:none;">Buka</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_PIN = "1234";
+    const STORAGE_KEY = "masukan_buat_saya_v1";
+
+    let isUnlocked = false;
+
+    const messageInput = document.getElementById("messageInput");
+    const nicknameInput = document.getElementById("nicknameInput");
+    const charCount = document.getElementById("charCount");
+    const feedbackForm = document.getElementById("feedbackForm");
+    const thanksBox = document.getElementById("thanksBox");
+
+    const openVaultBtn = document.getElementById("openVaultBtn");
+    const vaultBtnText = document.getElementById("vaultBtnText");
+    const vaultPanel = document.getElementById("vaultPanel");
+    const feedbackList = document.getElementById("feedbackList");
+    const totalCount = document.getElementById("totalCount");
+    const lockVaultBtn = document.getElementById("lockVaultBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    const pinModal = document.getElementById("pinModal");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+    const cancelPinBtn = document.getElementById("cancelPinBtn");
+    const confirmPinBtn = document.getElementById("confirmPinBtn");
+
+    // Efek ripple & partikel saat diklik / disentuh di layar
+    document.addEventListener("pointerdown", (e) => {
+      const ripple = document.createElement("span");
+      ripple.className = "click-ripple";
+      ripple.style.left = e.clientX + "px";
+      ripple.style.top = e.clientY + "px";
+      document.body.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+
+      const colors = ["#8b5cf6", "#ec4899", "#22d3ee", "#facc15"];
+      for (let i = 0; i < 6; i++) {
+        const spark = document.createElement("span");
+        spark.className = "click-spark";
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4);
+        const dist = 20 + Math.random() * 22;
+        spark.style.left = e.clientX + "px";
+        spark.style.top = e.clientY + "px";
+        spark.style.background = colors[i % colors.length];
+        spark.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        spark.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        document.body.appendChild(spark);
+        spark.addEventListener("animationend", () => spark.remove());
+      }
+    });
+
+    // Klik kalimat pembuka
+    document.querySelectorAll(".prompt-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const starter = chip.dataset.prompt;
+        if (!messageInput.value.startsWith(starter)) {
+          messageInput.value = starter + messageInput.value;
+        }
+        messageInput.focus();
+        charCount.textContent = messageInput.value.length;
+      });
+    });
+
+    messageInput.addEventListener("input", () => {
+      charCount.textContent = messageInput.value.length;
+    });
+
+    function getItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderVault() {
+      const items = getItems();
+      totalCount.textContent = items.length;
+      if (!items.length) {
+        feedbackList.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">Belum ada masukan yang masuk.</p>`;
+        return;
+      }
+
+      feedbackList.innerHTML = items.map((item) => `
+        <article class="confess-item">
+          <div class="confess-top">
+            <span class="alias-badge">${escapeHtml(item.alias || "Anonim")}</span>
+            <span>${escapeHtml(item.time)}</span>
+          </div>
+          <div class="confess-body">${escapeHtml(item.text)}</div>
+        </article>
+      `).join("");
+    }
+
+    feedbackForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = messageInput.value.trim();
+      if (!text) return;
+
+      const items = getItems();
+      items.unshift({
+        id: Date.now(),
+        alias: nicknameInput.value.trim() || "Anonim",
+        text,
+        time: new Date().toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      });
+      saveItems(items);
+
+      messageInput.value = "";
+      nicknameInput.value = "";
+      charCount.textContent = "0";
+
+      thanksBox.classList.add("show");
+      thanksBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      if (isUnlocked) renderVault();
+    });
+
+    openVaultBtn.addEventListener("click", () => {
+      if (isUnlocked) {
+        vaultPanel.classList.toggle("active");
+        return;
+      }
+      pinError.style.display = "none";
+      pinInput.value = "";
+      pinModal.classList.add("open");
+      setTimeout(() => pinInput.focus(), 60);
+    });
+
+    cancelPinBtn.addEventListener("click", () => pinModal.classList.remove("open"));
+
+    confirmPinBtn.addEventListener("click", () => {
+      if (pinInput.value === OWNER_PIN) {
+        isUnlocked = true;
+        pinModal.classList.remove("open");
+        vaultPanel.classList.add("active");
+        vaultBtnText.textContent = "Kotak Pemilik (Terbuka)";
+        renderVault();
+      } else {
+        pinError.style.display = "block";
+      }
+    });
+
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") confirmPinBtn.click();
+    });
+
+    lockVaultBtn.addEventListener("click", () => {
+      isUnlocked = false;
+      vaultPanel.classList.remove("active");
+      vaultBtnText.textContent = "Lihat Masukan (Pemilik)";
+    });
+
+    clearAllBtn.addEventListener("click", () => {
+      if (confirm("Hapus semua masukan yang tersimpan?")) {
+        saveItems([]);
+        renderVault();
+      }
+    });
+  </script>
+</body>
+</html>
